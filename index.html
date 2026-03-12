@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Taxmann's Tax Calculator</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #2b2b2b;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .calculator-wrapper {
+      width: 620px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(to bottom, #b22222, #8b0000);
+      text-align: center;
+      padding: 10px 0;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .header h1 {
+      color: #f5deb3;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      font-family: Georgia, serif;
+    }
+
+    /* Tab Bar */
+    .tab-bar {
+      display: flex;
+      background: #3a3a3a;
+    }
+
+    .tab {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      color: #ccc;
+      border: 1px solid #555;
+      background: #444;
+      transition: background 0.2s;
+    }
+
+    .tab.active {
+      background: linear-gradient(to bottom, #1a3a6e, #0d2550);
+      color: #ffffff;
+      border-bottom: 2px solid #c8a84b;
+    }
+
+    .tab:hover:not(.active) {
+      background: #555;
+    }
+
+    .tab-icon {
+      font-size: 16px;
+    }
+
+    /* Main Body */
+    .calc-body {
+      background: #f0f0f0;
+      padding: 0;
+      border: 1px solid #ccc;
+    }
+
+    /* Form Rows */
+    .form-row {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #ddd;
+      padding: 8px 16px;
+      background: #f9f9f9;
+    }
+
+    .form-row:nth-child(even) {
+      background: #efefef;
+    }
+
+    .step-label {
+      width: 75px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .field-label {
+      flex: 1;
+      font-size: 13px;
+      color: #222;
+    }
+
+    .form-control {
+      width: 160px;
+      padding: 4px 8px;
+      font-size: 12px;
+      border: 1px solid #999;
+      background: #fff;
+      border-radius: 2px;
+      appearance: auto;
+    }
+
+    input.form-control {
+      background: #fff;
+    }
+
+    /* Section Header */
+    .section-header {
+      background: linear-gradient(to bottom, #c0392b, #922b21);
+      color: #fff;
+      text-align: center;
+      padding: 7px;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+    }
+
+    /* Result Rows */
+    .result-row {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #ddd;
+      padding: 7px 16px;
+      background: #f9f9f9;
+    }
+
+    .result-row:nth-child(even) {
+      background: #efefef;
+    }
+
+    .result-icon {
+      width: 22px;
+      height: 22px;
+      background: radial-gradient(circle, #c8a84b, #8b6914);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .result-icon::after {
+      content: '▶';
+      font-size: 8px;
+      color: white;
+    }
+
+    .result-label {
+      flex: 1;
+      font-size: 13px;
+      color: #222;
+    }
+
+    .result-input {
+      width: 160px;
+      padding: 4px 8px;
+      font-size: 12px;
+      border: 1px solid #aaa;
+      background: #e8e8e8;
+      border-radius: 2px;
+      color: #333;
+      text-align: right;
+    }
+
+    /* Footer */
+    .calc-footer {
+      background: #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px;
+      border: 1px solid #ccc;
+      border-top: none;
+    }
+
+    .btn-reset {
+      background: linear-gradient(to bottom, #e74c3c, #c0392b);
+      color: white;
+      border: none;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: bold;
+      border-radius: 3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-reset:hover {
+      background: linear-gradient(to bottom, #c0392b, #992d22);
+    }
+
+    .btn-reset::before {
+      content: '↺';
+      font-size: 16px;
+    }
+
+    .finance-note {
+      font-size: 12px;
+      color: #555;
+      font-style: italic;
+    }
+
+    .supported-by {
+      background: #fff;
+      text-align: center;
+      padding: 6px;
+      font-size: 11px;
+      color: #666;
+      border: 1px solid #ccc;
+      border-top: none;
+      border-radius: 0 0 6px 6px;
+    }
+
+    .supported-by a {
+      color: #0645ad;
+      text-decoration: none;
+    }
+
+    .supported-by a:hover {
+      text-decoration: underline;
+    }
+
+    /* Error message */
+    .error-msg {
+      color: red;
+      font-size: 11px;
+      display: none;
+      padding: 4px 16px;
+      background: #fff0f0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="calculator-wrapper">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>TAXMANN'S</h1>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-bar">
+    <div class="tab active" id="tab1" onclick="switchTab(1)">
+      <span class="tab-icon">🧮</span> TAX CALCULATOR
+    </div>
+    <div class="tab" id="tab2" onclick="switchTab(2)">
+      <span class="tab-icon">🧾</span> INCOME &amp; TAX CALCULATOR
+    </div>
+  </div>
+
+  <!-- Calculator Body -->
+  <div class="calc-body">
+
+    <!-- Step 1 -->
+    <div class="form-row">
+      <span class="step-label">Step 1 :</span>
+      <span class="field-label">Assessment Year</span>
+      <select class="form-control" id="assessmentYear">
+        <option value="2020-21">2020-21</option>
+        <option value="2021-22">2021-22</option>
+        <option value="2022-23">2022-23</option>
+        <option value="2023-24">2023-24</option>
+        <option value="2024-25">2024-25</option>
+      </select>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="form-row">
+      <span class="step-label">Step 2 :</span>
+      <span class="field-label">Tax Payer</span>
+      <select class="form-control" id="taxPayer">
+        <option value="individual">Individual</option>
+        <option value="huf">HUF</option>
+        <option value="firm">Firm</option>
+        <option value="company">Company</option>
+      </select>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="form-row">
+      <span class="step-label">Step 3 :</span>
+      <span class="field-label">Male / Female / Senior Citizen</span>
+      <select class="form-control" id="gender">
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+        <option value="senior">Senior Citizen (60-80)</option>
+        <option value="supersenior">Super Senior (80+)</option>
+      </select>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="form-row">
+      <span class="step-label">Step 4 :</span>
+      <span class="field-label">Residential Status</span>
+      <select class="form-control" id="residentialStatus">
+        <option value="resident">Resident</option>
+        <option value="nri">Non-Resident (NRI)</option>
+        <option value="rnor">Resident but Not Ordinarily Resident</option>
+      </select>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="form-row">
+      <span class="step-label">Step 5 :</span>
+      <span class="field-label">Net Taxable Income</span>
+      <input type="number" class="form-control" id="taxableIncome" placeholder="Enter amount" min="0" oninput="calculateTax()" />
+    </div>
+
+    <div class="error-msg" id="errorMsg">⚠ Please enter a valid income amount.</div>
+
+    <!-- Results Header -->
+    <div class="section-header">YOUR TAX COMPUTATION</div>
+
+    <!-- Result: Income Tax -->
+    <div class="result-row">
+      <span class="result-icon"></span>
+      <span class="result-label">Income Tax</span>
+      <input type="text" class="result-input" id="incomeTax" readonly placeholder="" />
+    </div>
+
+    <!-- Result: Surcharge -->
+    <div class="result-row">
+      <span class="result-icon"></span>
+      <span class="result-label">Surcharge</span>
+      <input type="text" class="result-input" id="surcharge" readonly placeholder="" />
+    </div>
+
+    <!-- Result: Health and Education Cess -->
+    <div class="result-row">
+      <span class="result-icon"></span>
+      <span class="result-label">Health and Education Cess @ 4%</span>
+      <input type="text" class="result-input" id="cess" readonly placeholder="" />
+    </div>
+
+    <!-- Result: Total Tax Liability -->
+    <div class="result-row">
+      <span class="result-icon"></span>
+      <span class="result-label">Total Tax Liability</span>
+      <input type="text" class="result-input" id="totalTax" readonly placeholder="" />
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="calc-footer">
+    <button class="btn-reset" onclick="resetForm()">Reset</button>
+    <span class="finance-note">As per Finance (No. 2) Bill, 2019</span>
+  </div>
+
+  <!-- Supported By -->
+  <div class="supported-by">
+    Supported by <a href="https://www.taxmann.com" target="_blank">www.taxmann.com</a>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(n) {
+    document.getElementById('tab1').classList.toggle('active', n === 1);
+    document.getElementById('tab2').classList.toggle('active', n === 2);
+    resetForm();
+  }
+
+  function formatINR(amount) {
+    if (amount === 0) return '0';
+    return amount.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  }
+
+  function calculateTax() {
+    const incomeVal = document.getElementById('taxableIncome').value.trim();
+    const errorMsg = document.getElementById('errorMsg');
+
+    if (!incomeVal || isNaN(incomeVal) || Number(incomeVal) < 0) {
+      errorMsg.style.display = 'block';
+      clearResults();
+      return;
+    }
+
+    errorMsg.style.display = 'none';
+    const income = parseFloat(incomeVal);
+    const gender = document.getElementById('gender').value;
+
+    let tax = 0;
+    let exemptionLimit = 250000;
+
+    if (gender === 'senior') exemptionLimit = 300000;
+    if (gender === 'supersenior') exemptionLimit = 500000;
+
+    // Tax slabs as per Finance (No.2) Bill, 2019 (Old Regime)
+    if (income <= exemptionLimit) {
+      tax = 0;
+    } else if (income <= 500000) {
+      tax = (income - exemptionLimit) * 0.05;
+    } else if (income <= 1000000) {
+      tax = (500000 - exemptionLimit) * 0.05 + (income - 500000) * 0.20;
+    } else {
+      tax = (500000 - exemptionLimit) * 0.05 + 500000 * 0.20 + (income - 1000000) * 0.30;
+    }
+
+    // Rebate u/s 87A (income <= 5 lakh, rebate up to 12500)
+    if (income <= 500000) {
+      tax = Math.max(0, tax - 12500);
+    }
+
+    // Surcharge
+    let surcharge = 0;
+    if (income > 5000000 && income <= 10000000) {
+      surcharge = tax * 0.10;
+    } else if (income > 10000000 && income <= 20000000) {
+      surcharge = tax * 0.15;
+    } else if (income > 20000000 && income <= 50000000) {
+      surcharge = tax * 0.25;
+    } else if (income > 50000000) {
+      surcharge = tax * 0.37;
+    }
+
+    const cess = (tax + surcharge) * 0.04;
+    const total = tax + surcharge + cess;
+
+    document.getElementById('incomeTax').value = formatINR(Math.round(tax));
+    document.getElementById('surcharge').value = formatINR(Math.round(surcharge));
+    document.getElementById('cess').value = formatINR(Math.round(cess));
+    document.getElementById('totalTax').value = formatINR(Math.round(total));
+  }
+
+  function clearResults() {
+    ['incomeTax','surcharge','cess','totalTax'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+  }
+
+  function resetForm() {
+    document.getElementById('assessmentYear').value = '2020-21';
+    document.getElementById('taxPayer').value = 'individual';
+    document.getElementById('gender').value = 'male';
+    document.getElementById('residentialStatus').value = 'resident';
+    document.getElementById('taxableIncome').value = '';
+    document.getElementById('errorMsg').style.display = 'none';
+    clearResults();
+  }
+</script>
+
+</body>
+</html>
